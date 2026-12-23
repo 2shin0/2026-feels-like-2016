@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ttf binary
+# Preserve the reference bytes used by the template regression check.
+recap-prototype.html -text

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MP4 생성 검증 · 2단계</title>
+  <link rel="stylesheet" href="/src/styles.css">
+  <style>
+    .test-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; }
+    .test-controls button { min-height: 44px; }
+    select { max-width: 100%; font: inherit; padding: 8px; }
+    button:disabled { opacity: .5; cursor: default; }
+    p { margin: 0; text-align: center; line-height: 1.6; }
+    .note { font-size: 13px; color: #666; }
+    a { color: #007aff; }
+    progress { width: min(100%, 300px); }
+    pre { width: 100%; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.6; }
+    video { width: min(100%, 300px); aspect-ratio: 9 / 16; background: #fafafa; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>MP4 생성 검증 · 2단계</h1>
+  <p class="note">개발 전용 · 무음 H.264 · 1080 × 1920 · 30FPS</p>
+  <a href="/">서비스 미리보기</a>
+  <p class="note">사진과 결과는 메모리에만 유지됩니다. 생성 중에는 이 화면을 유지해 주세요.</p>
+  <label>시험 사진
+    <select id="photo-mode">
+      <option value="sample">원본의 샘플 그래픽</option>
+      <option value="fixtures">크롭 검증용 사진 12장</option>
+    </select>
+  </label>
+  <div class="test-controls">
+    <button id="check" type="button">지원 확인</button>
+    <button id="probe" type="button">1초 생성 시험</button>
+    <button id="full" type="button">18초 전체 생성</button>
+    <button id="cancel" type="button" hidden>작업 취소</button>
+  </div>
+  <p id="encoding-status" role="status" aria-live="polite">지원 확인 중…</p>
+  <progress id="progress" max="540" value="0" aria-label="검증 진행률" hidden></progress>
+  <canvas id="test-preview" width="360" height="640" aria-label="공통 렌더러 시험 장면"></canvas>
+  <video id="result-video" controls playsinline preload="metadata" aria-label="생성된 MP4 재생" hidden></video>
+  <p id="playback-status" class="note" role="status" hidden></p>
+  <a id="download" hidden>시험 MP4 다운로드</a>
+  <button id="decode" type="button" hidden>전체 프레임 디코드 확인</button>
+  <pre id="details" aria-label="검증 결과"></pre>
+</main>
+<script type="module" src="./encoding.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 feels like 2016. — Swipe prototype</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 16px; background: #ededf1; color: #1c1c1e; font: 15px Arial, sans-serif; }
+  main { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 480px; margin: auto; }
+  h1 { font-size: 20px; margin: 0; text-align: center; }
+  .subtitle, #status { font-size: 12px; color: #666; text-align: center; margin: 0; }
+  canvas { width: min(100%, 300px); height: auto; aspect-ratio: 9 / 16; display: block; background: #fafafa; border-radius: 5px; box-shadow: 0 4px 20px #0002; }
+  .controls { display: flex; align-items: center; gap: 10px; width: min(100%, 300px); }
+  button, .file-label { font: inherit; font-size: 13px; color: #007aff; background: #fff; padding: 9px 14px; border: 1px solid #d1d1d6; border-radius: 20px; cursor: pointer; white-space: nowrap; }
+  button:focus-visible, .file-label:focus-within { outline: 2px solid #007aff; outline-offset: 3px; }
+  #seek { flex: 1; min-width: 0; accent-color: #007aff; }
+  #clock { width: 42px; text-align: right; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .file-label input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .privacy { color: #666; font-size: 11px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>2026 feels like 2016.</h1>
+  <p class="subtitle">Swipe Edition · Canvas motion prototype</p>
+  <canvas id="retro" width="360" height="640" aria-label="2016 스타일 사진 앱 리캡 영상 미리보기"></canvas>
+  <div class="controls">
+    <button id="play" type="button">Ⅱ Pause</button>
+    <input id="seek" type="range" min="0" max="18" step="0.01" value="0" aria-label="재생 위치">
+    <span id="clock">0.0s</span>
+  </div>
+  <label class="file-label">내 사진으로 테스트<input id="files" type="file" multiple accept="image/*"></label>
+  <p id="status" role="status">샘플 그래픽 · 최대 12장 선택 가능</p>
+  <p class="privacy">Your photos never leave your device.</p>
+</main>
+<script>
+'use strict';
+// Standalone reference for the previously approved Swipe Edition prototype.
+// It intentionally reproduces the prototype's gallery intro and closing card.
+// The proposed lock screen, iOS alert, Replay outro, and MP4 export are future work.
+// No server, network requests, analytics, or persistent photo storage.
+const c = document.getElementById('retro');
+const g = c.getContext('2d');
+const seek = document.getElementById('seek');
+const play = document.getElementById('play');
+const clock = document.getElementById('clock');
+const statusNode = document.getElementById('status');
+const W = 360, H = 640, DURATION = 18;
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const full = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const colors = [
+  ['#8daac0','#e1e7e5','#526d83'], ['#d59c9f','#f4d6b9','#93636e'],
+  ['#a8b8a0','#f1c9d4','#647f69'], ['#a4c6d5','#f3e2bb','#739779'],
+  ['#829e78','#e0d9a8','#526c49'], ['#77b9c9','#e6d5a9','#438b9e'],
+  ['#77b0dc','#f2d8a2','#32769c'], ['#c3a478','#f3d7a6','#88785e'],
+  ['#9da8ac','#ead8b9','#68796d'], ['#ba8d65','#f1d0a3','#86583c'],
+  ['#8d91a2','#d8c3b6','#565d75'], ['#8ea8b8','#f0e3d7','#566b80']
+];
+let imgs = [], t = 0, running = true, last = performance.now(), loadVersion = 0;
+
+function txt(s, x, y, size = 14, color = '#222', weight = '400', align = 'left', font = 'Arial') {
+  g.font = `${weight} ${size}px ${font}`;
+  g.fillStyle = color;
+  g.textAlign = align;
+  g.fillText(s, x, y);
+}
+
+// Cover crop, identical for the main photograph and the thumbnail gallery.
+// If no local photo exists for a month, draw a deterministic sample illustration.
+function photo(i, x, y, w, h) {
+  g.save();
+  g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const im = imgs[i];
+  if (im) {
+    const z = Math.max(w / im.width, h / im.height);
+    g.drawImage(im, x + (w - im.width * z) / 2, y + (h - im.height * z) / 2, im.width * z, im.height * z);
+  } else {
+    const a = colors[i];
+    const gr = g.createLinearGradient(x, y, x, y + h);
+    gr.addColorStop(0, a[0]); gr.addColorStop(1, a[1]);
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.fillStyle = a[1]; g.beginPath(); g.arc(x + w * .7, y + h * .24, w * .13, 0, Math.PI * 2); g.fill();
+    for (let j = 0; j < 3; j++) {
+      g.fillStyle = a[j === 2 ? 2 : j]; g.beginPath(); g.moveTo(x, y + h);
+      for (let k = 0; k <= 12; k++) g.lineTo(x + k * w / 12, y + h * (.55 + j * .14 + Math.sin(k * 1.3 + i + j) * .10));
+      g.lineTo(x + w, y + h); g.fill();
+    }
+  }
+  g.restore();
+}
+
+function statusBar() {
+  g.fillStyle = '#fafafa'; g.fillRect(0, 0, W, 23);
+  for (let i = 0; i < 5; i++) {
+    g.beginPath(); g.arc(9 + i * 6, 11, 2.2, 0, Math.PI * 2); g.fillStyle = '#222'; g.fill();
+  }
+  txt('LTE', 42, 15, 10);
+  txt('20:16', 180, 15, 12, '#222', '600', 'center');
+  txt('26%', 319, 15, 10, '#222', '400', 'right');
+  g.lineWidth = 1; g.strokeStyle = '#444'; g.strokeRect(325, 6, 23, 10);
+  g.fillStyle = '#444'; g.fillRect(327, 8, 5, 6); g.fillRect(350, 9, 2, 4);
+}
+function header(i, album = false) {
+  statusBar();
+  g.fillStyle = '#fafafa'; g.fillRect(0, 23, W, 51);
+  txt('‹  Albums', 10, 52, 16, '#007aff');
+  txt(album ? '2026 Memories' : `${full[i]} 2026`, 180, 44, 15, '#111', '600', 'center');
+  if (!album) txt(`${i + 1} of 12`, 180, 60, 10, '#888', '400', 'center');
+  txt(album ? 'Select' : 'Edit', 348, 52, 15, '#007aff', '400', 'right');
+  g.fillStyle = '#ccc'; g.fillRect(0, 73, W, 1);
+}
+function heart(x, y) {
+  g.beginPath(); g.moveTo(x, y + 9);
+  g.bezierCurveTo(x - 23, y - 5, x - 9, y - 18, x, y - 7);
+  g.bezierCurveTo(x + 9, y - 18, x + 23, y - 5, x, y + 9);
+  g.fillStyle = '#007aff'; g.fill();
+}
+function footer(i) {
+  g.fillStyle = '#fafafa'; g.fillRect(0, 548, W, 92);
+  for (let j = 0; j < 12; j++) {
+    const x = 5 + j * 29.3;
+    photo(j, x, 552, 27, 30);
+    if (j === i) { g.strokeStyle = '#007aff'; g.lineWidth = 2; g.strokeRect(x - 1, 551, 29, 32); }
+  }
+  g.strokeStyle = '#007aff'; g.lineWidth = 1.6;
+  g.strokeRect(20, 606, 17, 18);
+  g.beginPath(); g.moveTo(28.5, 615); g.lineTo(28.5, 597); g.moveTo(23, 603); g.lineTo(28.5, 597); g.lineTo(34, 603); g.stroke();
+  heart(180, 613);
+  g.strokeRect(324, 606, 13, 18);
+  g.beginPath(); g.moveTo(321, 603); g.lineTo(340, 603); g.moveTo(327, 599); g.lineTo(334, 599); g.stroke();
+}
+function gallery() {
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 12; i++) photo(i, (i % 3) * 120 + 1, 75 + Math.floor(i / 3) * 120, 118, 118);
+  header(0, true);
+  txt('12 Photos', 180, 582, 13, '#777', '400', 'center');
+  g.fillStyle = '#f8f8f8'; g.fillRect(0, 596, W, 44);
+  txt('Photos', 60, 624, 13, '#007aff', '600', 'center');
+  txt('Shared', 180, 624, 13, '#888', '400', 'center');
+  txt('Albums', 300, 624, 13, '#888', '400', 'center');
+}
+function month(i, x) {
+  photo(i, x, 74, W, 474);
+  g.fillStyle = '#0002'; g.fillRect(x, 74, W, 474);
+  txt(months[i], x + 180, 331, 70, '#fff', '600', 'center', 'Georgia');
+}
+
+// Deterministic Canvas renderer: a timestamp always yields the same frame.
+// 0–1.8s: camera-roll intro; 1.8–15.6s: 12 monthly slides;
+// 15.6–18s: closing gallery. Each month lasts 1.15s.
+function renderFrame(time) {
+  g.fillStyle = '#fafafa'; g.fillRect(0, 0, W, H);
+  if (time < 1.8) {
+    gallery();
+    g.fillStyle = '#0006'; g.fillRect(0, 74, W, 481);
+    txt('2026', 180, 284, 83, '#fff', '700', 'center');
+    txt('feels like 2016.', 180, 322, 26, '#fff', '400', 'center', 'Georgia');
+  } else if (time < 15.6) {
+    const v = (time - 1.8) / 1.15;
+    const i = Math.min(11, Math.floor(v)), p = v % 1;
+    g.save(); g.beginPath(); g.rect(0, 74, W, 474); g.clip();
+    if (p > .72 && i < 11) {
+      const u = (p - .72) / .28;
+      const e = u * u * (3 - 2 * u); // smoothstep
+      month(i, -W * e);
+      month(i + 1, W * (1 - e));
+    } else {
+      month(i, 0);
+    }
+    g.restore();
+    const active = p > .86 && i < 11 ? i + 1 : i;
+    header(active); footer(active);
+  } else {
+    gallery();
+    g.fillStyle = '#0005'; g.fillRect(0, 74, W, 481);
+    txt('2026', 180, 268, 76, 'white', '700', 'center');
+    txt('12 months. 12 memories.', 180, 306, 19, 'white', '400', 'center');
+    txt('Saved to Camera Roll ♡', 180, 342, 15, 'white', '400', 'center');
+    g.fillStyle = '#f9f9f9'; g.fillRect(44, 389, 272, 45);
+    txt('Keep these memories', 180, 417, 15, '#007aff', '600', 'center');
+  }
+}
+function draw() { renderFrame(t); seek.value = t; clock.textContent = `${t.toFixed(1)}s`; }
+function tick(now) {
+  if (running) {
+    t = (t + Math.min(.05, (now - last) / 1000)) % DURATION;
+    draw();
+  }
+  last = now;
+  requestAnimationFrame(tick);
+}
+play.addEventListener('click', () => { running = !running; play.textContent = running ? 'Ⅱ Pause' : '▶ Play'; });
+seek.addEventListener('input', () => { t = Number(seek.value); draw(); });
+
+// Local-only input. The temporary object URL is always revoked. Images are
+// decoded one at a time and downscaled to reduce mobile memory pressure.
+async function loadLocalPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((resolve, reject) => {
+      img.onload = resolve; img.onerror = reject; img.src = url;
+    });
+    const scale = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+    const local = document.createElement('canvas');
+    local.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    local.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    local.getContext('2d').drawImage(img, 0, 0, local.width, local.height);
+    return local;
+  } catch (err) {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+document.getElementById('files').addEventListener('change', async (event) => {
+  const files = Array.from(event.target.files || []).slice(0, 12);
+  event.target.value = '';
+  if (!files.length) return;
+  const version = ++loadVersion;
+  const next = [];
+  statusNode.textContent = '사진 불러오는 중…';
+  for (const file of files) {
+    next.push(await loadLocalPhoto(file));
+    if (version !== loadVersion) return;
+  }
+  for (const old of imgs) if (old) { old.width = 0; old.height = 0; }
+  imgs = next;
+  const count = imgs.filter(Boolean).length;
+  statusNode.textContent = `${count}장 적용 · 파일 목록 순서대로 월별 배치${count < files.length ? ' · 일부 파일을 읽지 못했습니다.' : ''}${count < 12 ? ' · 빈 달은 샘플 그래픽으로 표시' : ''}`;
+  t = 0; draw();
+});
+draw(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

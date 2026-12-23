@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>원본 프레임 비교</title>
+  <style>
+    body { margin: 24px; font: 16px Arial, sans-serif; background: #ededf1; color: #1c1c1e; }
+    .frames { display: flex; gap: 20px; flex-wrap: wrap; }
+    iframe { width: 392px; height: 870px; border: 1px solid #bbb; }
+    canvas { width: 300px; height: auto; }
+    #result { white-space: pre-wrap; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>원본 / 서비스 렌더러 비교</h1>
+  <p>원본 파일을 보존하고, 비교용 메모리 사본에 요청한 월별 글씨·오버레이 제거와 마무리 문구·버튼 변경을 반영합니다.</p>
+  <p id="result" role="status">원본을 불러오는 중…</p>
+  <div class="frames">
+    <div><p>원본 기준 · 요청 변경 반영</p><iframe title="요청 변경을 반영한 원본 기준 화면"></iframe></div>
+    <div><p>서비스 렌더러</p><canvas width="360" height="640"></canvas></div>
+  </div>
+  <script type="module" src="./visual.js"></script>
+</body>
+</html>

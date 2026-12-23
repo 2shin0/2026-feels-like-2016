@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ee">
+<meta name="description" data-i18n-content="meta.description" content="Turn 12 monthly photos into a 2026 recap with the feel of a 2016 iPhone. Free, private, and watermark-free. Made in your browser.">
+<title>2026 feels like 2016.</title>
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <h1 class="brand">2026 <span>feels like</span> 2016.</h1>
+    <div class="language-switch" role="group" aria-label="Language / 언어">
+      <button type="button" data-language="ko" lang="ko" aria-pressed="false">한국어</button>
+      <button type="button" data-language="en" lang="en" aria-pressed="true">EN</button>
+    </div>
+  </div>
+</header>
+<main>
+  <p id="app-error" class="export-status app-error" role="alert" hidden></p>
+  <section id="screen-intro" class="screen intro-screen" aria-labelledby="title-intro">
+    <div class="intro-copy">
+      <p class="eyebrow">A LITTLE NOSTALGIA, MADE BY YOU</p>
+      <h2 id="title-intro" tabindex="-1" data-i18n="intro.title">This year’s moments. That old feeling.</h2>
+      <p class="screen-description" data-i18n="intro.description">One photo for each month. Bring your 2026 back to a familiar camera roll.</p>
+      <p class="feature-line" data-i18n="intro.features">Free · No sign-up · No watermark</p>
+      <button id="flow-next" class="primary-button" type="button" data-i18n="intro.next">Create my recap</button>
+    </div>
+    <div class="demo-stage">
+      <div class="demo-frame"><canvas id="demo-canvas" width="360" height="640" data-i18n-aria-label="intro.canvas" aria-label="Sample recap preview"></canvas></div>
+    </div>
+  </section>
+  <div id="export-panel" class="export-panel" hidden>
+    <p id="export-status" class="export-status" role="status" aria-live="polite"></p>
+    <section id="screen-photos" class="screen photos-screen" aria-labelledby="title-photos" hidden>
+      <div class="section-heading">
+        <p class="eyebrow">YOUR YEAR IN PHOTOS</p>
+        <h2 id="title-photos" tabindex="-1" data-i18n="photos.title">Pick your twelve moments.</h2>
+        <p class="screen-description" data-i18n="photos.description">A subtle vintage camera look, added to every photo.</p>
+      </div>
+      <div class="photo-picker" data-i18n-aria-label="photos.region" aria-label="Monthly photo selection">
+        <ol id="month-slots" class="month-slots" data-i18n-aria-label="photos.list" aria-label="Choose photos from January to December"></ol>
+      </div>
+      <p id="status" class="screen-note" role="status"></p>
+      <details id="photo-preview" class="selection-preview">
+        <summary data-i18n="photos.preview">Preview your photos</summary>
+        <div class="preview-body">
+          <canvas id="retro" width="360" height="640" aria-label="Recap preview with your photos" aria-describedby="preview-hint"></canvas>
+          <div class="controls">
+            <button id="play" type="button">Play</button>
+            <input id="seek" type="range" min="0" max="18" step="0.01" value="0" data-i18n-aria-label="preview.seek" aria-label="Playback position">
+            <span id="clock" class="time-code">0.0 / 18s</span>
+          </div>
+          <div class="preview-actions">
+            <button id="restart" type="button" data-i18n="preview.restart">Start over</button>
+            <select id="preview-scene" data-i18n-aria-label="preview.scene" aria-label="Choose a scene">
+              <option value="intro" data-i18n="preview.intro">Intro</option>
+              <option value="0" data-month="0">January</option><option value="1" data-month="1">February</option><option value="2" data-month="2">March</option><option value="3" data-month="3">April</option><option value="4" data-month="4">May</option><option value="5" data-month="5">June</option><option value="6" data-month="6">July</option><option value="7" data-month="7">August</option><option value="8" data-month="8">September</option><option value="9" data-month="9">October</option><option value="10" data-month="10">November</option><option value="11" data-month="11">December</option>
+              <option value="outro" data-i18n="preview.outro">Closing</option>
+            </select>
+          </div>
+          <p id="preview-state" class="preview-state" role="status" aria-live="polite"></p>
+          <p id="preview-hint" class="preview-hint" data-i18n="preview.hint">Use the thumbnails or month menu to find a moment.</p>
+        </div>
+      </details>
+      <div class="screen-actions">
+        <button id="flow-back" type="button" data-i18n="action.back">Back</button>
+        <button id="export-create" class="primary-button" type="button" data-i18n="action.create" disabled>Create recap</button>
+      </div>
+      <button id="export-check" type="button" data-i18n="action.retrySupport" hidden>Check support again</button>
+    </section>
+    <section id="screen-generating" class="screen generating-screen" aria-labelledby="title-generating" hidden>
+      <div class="loading-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+      <p class="eyebrow">MAKING MEMORIES</p>
+      <h2 id="title-generating" tabindex="-1" data-i18n="generating.title">Bringing your year together.</h2>
+      <p class="screen-description" data-i18n="generating.description">Keep this screen open.
+Your 2026 will be ready in a moment.</p>
+      <progress id="export-progress" max="540" value="0" data-i18n-aria-label="generating.progress" aria-label="Video creation progress" hidden></progress>
+      <button id="export-cancel" type="button" data-i18n="action.cancel" hidden>Cancel</button>
+    </section>
+    <section id="screen-result" class="screen result-screen" aria-labelledby="title-result" hidden>
+      <div class="section-heading">
+        <p class="eyebrow">MADE OF YOUR MOMENTS</p>
+        <h2 id="title-result" tabindex="-1" data-i18n="result.title">Your 2026. Worth another look.</h2>
+      </div>
+      <div id="export-result" class="export-result" hidden>
+        <video id="export-video" controls playsinline preload="auto" data-i18n-aria-label="result.video" aria-label="Your finished recap video"></video>
+        <p id="export-playback" class="export-note" role="status" hidden></p>
+        <a id="export-download" class="download-button primary-button" data-i18n="action.download" aria-disabled="true" tabindex="-1">Download MP4</a>
+        <p id="download-status" class="export-note" role="status" hidden></p>
+      </div>
+      <div class="screen-actions result-actions">
+        <button id="flow-edit" type="button" data-i18n="action.edit">Edit photos</button>
+        <button id="flow-regenerate" type="button" data-i18n="action.regenerate">Create again</button>
+      </div>
+    </section>
+  </div>
+  <noscript data-i18n="noscript">Enable JavaScript to choose photos and create your video.</noscript>
+</main>
+<footer class="app-footer">
+  <div class="footer-inner">
+    <div class="privacy-copy">
+      <p class="privacy" data-i18n="footer.private">Your photos and video stay in your browser.</p>
+      <p class="privacy" data-i18n="footer.temporary">Refreshing or closing this tab clears your selected photos.</p>
+    </div>
+    <div class="footer-meta">
+      <a class="license-link" href="/licenses/NOTICE.txt" target="_blank" rel="noopener" data-i18n="footer.license">Licenses &amp; font credits</a>
+      <p class="copyright">© 2026 @dul2seo</p>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
