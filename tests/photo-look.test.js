@@ -15,21 +15,22 @@ function canvasFor(source) {
   return { canvas, get pixels() { return pixels; }, get writes() { return writes; } };
 }
 
-test('photo look gently softens contrast and saturation without shifting neutral grays', () => {
+test('photo look softly reduces contrast and saturation with only a faint warm cast', () => {
   const pixels = new Uint8ClampedArray([0, 0, 0, 255, 255, 255, 255, 255, 128, 128, 128, 255, 200, 60, 40, 255]);
   tonePhotoPixels(pixels);
-  assert.ok(pixels[0] >= 3 && pixels[0] <= 7);
-  assert.ok(pixels[4] >= 248 && pixels[4] <= 252);
-  assert.ok(Math.abs(pixels[8] - 128) <= 2);
+  assert.ok(pixels[0] >= 5 && pixels[0] <= 9);
+  assert.ok(pixels[4] >= 250 && pixels[4] <= 254);
+  assert.ok(Math.abs(pixels[8] - 128) <= 4);
   for (const start of [0, 4, 8]) {
-    assert.equal(pixels[start], pixels[start + 1]);
-    assert.equal(pixels[start], pixels[start + 2]);
+    assert.ok(pixels[start] > pixels[start + 1]);
+    assert.ok(pixels[start + 1] > pixels[start + 2]);
+    assert.ok(pixels[start] - pixels[start + 2] <= 4, 'Warmth must stay subtle across shadows, midtones and highlights.');
   }
   const chroma = Math.max(...pixels.slice(12, 15)) - Math.min(...pixels.slice(12, 15));
   assert.ok(chroma < 160 && chroma > 140);
 });
 
-test('grain is tiny, monochrome and repeatable for identical photo pixels', () => {
+test('grain stays tiny and repeatable over a fixed warm tint', () => {
   const source = new Uint8ClampedArray(400);
   for (let i = 0; i < source.length; i += 4) source.set([128, 128, 128, 255], i);
   const first = new Uint8ClampedArray(source);
@@ -40,9 +41,9 @@ test('grain is tiny, monochrome and repeatable for identical photo pixels', () =
   const shades = new Set();
   for (let i = 0; i < first.length; i += 4) {
     shades.add(first[i]);
-    assert.equal(first[i], first[i + 1]);
-    assert.equal(first[i], first[i + 2]);
-    assert.ok(Math.abs(first[i] - 128) <= 2);
+    assert.ok(first[i] - first[i + 1] >= 1 && first[i] - first[i + 1] <= 2);
+    assert.ok(first[i] - first[i + 2] >= 3 && first[i] - first[i + 2] <= 4);
+    assert.ok(Math.abs(first[i] - 130) <= 2);
   }
   assert.ok(shades.size > 1);
 });

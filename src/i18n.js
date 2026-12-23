@@ -28,7 +28,6 @@ export const MESSAGES = Object.freeze({
   'preview.scene': ['미리볼 장면 선택', 'Choose a scene'],
   'preview.intro': ['인트로', 'Intro'],
   'preview.outro': ['마무리', 'Closing'],
-  'preview.hint': ['사진 아래 썸네일이나 월 선택으로 원하는 장면을 확인하세요.', 'Use the thumbnails or month menu to find a moment.'],
   'preview.play': ['재생', 'Play'],
   'preview.pause': ['일시정지', 'Pause'],
   'preview.replay': ['다시 재생', 'Replay'],

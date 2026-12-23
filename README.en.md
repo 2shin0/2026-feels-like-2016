@@ -17,7 +17,7 @@ Replace photos before creating your video. Returning to edit from the finished r
 ## Features
 
 - Classic iOS Photos interface, monthly dates, thumbnail strip, and horizontal swipes
-- A subtle vintage camera look and a fixed 2026 template
+- A subtle vintage camera look with a faint warm tint and a fixed 2026 template
 - 1080 × 1920 · 9:16 · 30FPS · H.264 MP4 · 18 seconds · No audio
 - Free to use, with no account or watermark
 - Responsive interface with Korean and English support

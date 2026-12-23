@@ -3,6 +3,8 @@
 export const PHOTO_LOOK = Object.freeze({
   contrast: .96,
   saturation: .94,
+  // Tiny 8-bit channel offsets add warmth without a darkening overlay.
+  tint: Object.freeze([2, .5, -1.5]),
   grain: 1.25,
   seed: 20162026,
 });
@@ -27,7 +29,7 @@ export function tonePhotoPixels(pixels, from = 0, to = pixels.length, seed = PHO
     const grain = ((seed >>> 16) / 65535 * 2 - 1) * PHOTO_LOOK.grain;
     for (let channel = 0; channel < 3; channel++) {
       const saturated = luminance + (pixels[offset + channel] - luminance) * PHOTO_LOOK.saturation;
-      pixels[offset + channel] = (saturated - 127.5) * PHOTO_LOOK.contrast + 127.5 + grain;
+      pixels[offset + channel] = (saturated - 127.5) * PHOTO_LOOK.contrast + 127.5 + grain + PHOTO_LOOK.tint[channel];
     }
   }
   return seed;
