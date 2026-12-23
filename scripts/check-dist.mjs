@@ -39,7 +39,11 @@ export async function checkDist(directory) {
   assert(files.some(file => file.path.endsWith('.css')), 'Missing CSS assets.');
   const html = await readFile(resolve(root, 'index.html'), 'utf8');
   assert(!/<script\b(?![^>]*\bsrc=)[^>]*>/i.test(html), 'Inline scripts conflict with the production CSP.');
-  assert(!/\b(?:src|href)=["'](?:https?:)?\/\//i.test(html), 'External page resources require review.');
+  // External navigation links are allowed; automatically loaded resources stay local.
+  for (const [tag] of html.matchAll(/<[a-z][^>]*>/gi)) {
+    if (/^<a\b/i.test(tag)) continue;
+    assert(!/\b(?:src|href|poster|data|srcset)=["'](?:https?:)?\/\//i.test(tag), 'External page resources require review.');
+  }
   for (const [, asset] of html.matchAll(/\b(?:src|href)=["'](\/assets\/[^"']+)["']/g)) {
     assert(paths.has(asset.slice(1)), `Missing referenced asset: ${asset}`);
   }

@@ -47,7 +47,7 @@ export function createMonthPicker({ list, state }) {
     rows.forEach((row, index) => {
       const slot = slots[index];
       const month = i18n.month(index);
-      row.name.textContent = i18n.language === 'ko' ? `${month} · ${MONTHS[index]}` : month;
+      row.name.textContent = month;
       row.item.setAttribute('aria-busy', String(slot.loading));
       row.label.classList.toggle('has-photo', Boolean(slot.photo));
       row.input.disabled = disabled;
