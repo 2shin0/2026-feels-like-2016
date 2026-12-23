@@ -4,6 +4,7 @@ export const MESSAGES = Object.freeze({
   'intro.title': ['올해의 순간에, 그때의 감성을.', 'This year’s moments. That old feeling.'],
   'intro.description': ['1월부터 12월까지, 사진 한 장씩. 익숙한 사진 앱 속에 당신의 2026년을 담아보세요.', 'One photo for each month. Bring your 2026 back to a familiar camera roll.'],
   'intro.features': ['무료 · 로그인 없음 · 워터마크 없음', 'Free · No sign-up · No watermark'],
+  'intro.downloadNotice': ['원활한 영상 다운로드를 위해 Safari·Chrome·삼성 인터넷에서 열어주세요.', 'For smoother video downloads, please open this page in Safari, Chrome, or Samsung Internet.'],
   'intro.next': ['나의 리캡 만들기', 'Create my recap'],
   'intro.canvas': ['리캡 예시 영상', 'Sample recap preview'],
   'photos.title': ['당신의 12개월을 골라주세요.', 'Pick your twelve moments.'],
